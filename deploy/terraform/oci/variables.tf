@@ -41,6 +41,18 @@ variable "memory_gb" {
   }
 }
 
+# Which availability domain of the region to use, counted from 0. Always Free Ampere capacity
+# differs between them: on "Out of host capacity", try another index. A region with a single
+# availability domain accepts only 0; a higher index fails at plan time.
+variable "ad_index" {
+  type    = number
+  default = 0
+  validation {
+    condition     = var.ad_index >= 0 && var.ad_index <= 2 && floor(var.ad_index) == var.ad_index
+    error_message = "ad_index must be 0, 1 or 2 (regions have at most three availability domains)."
+  }
+}
+
 variable "boot_volume_gb" {
   type    = number
   default = 50
