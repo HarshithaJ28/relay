@@ -23,7 +23,7 @@ const stats = (bucket: "hour" | "day" = "hour"): Stats => ({
   totals: {
     events: 12,
     attempts: 15,
-    deliveries: counts({ succeeded: 9, dead: 3, scheduled: 1, queued: 1 }),
+    deliveries: counts({ succeeded: 9, dead: 3, scheduled: 1, queued: 1, cancelled: 2 }),
     success_rate: 0.75,
   },
   buckets: [
@@ -129,7 +129,7 @@ describe("overview page", () => {
     await renderAs(server, "viewer", <OverviewPage />);
     expect(await screen.findByText("Success rate", { selector: "dt" })).toBeInTheDocument();
     const tiles = screen.getAllByRole("definition").map((d) => d.textContent);
-    expect(tiles).toEqual(expect.arrayContaining(["12", "14", "75.0%", "3", "of 12 finished deliveries"]));
+    expect(tiles).toEqual(expect.arrayContaining(["12", "16", "75.0%", "3", "of 12 delivered or failed"]));
     expect(await screen.findByTestId("usage")).toHaveTextContent("2,500 of 10,000 on the free plan (25.0%)");
     expect(screen.getByRole("meter", { name: /Events this month/ })).toHaveAttribute("value", "2500");
     const outcomes = screen.getByText("Deliveries by outcome").closest("figure") as HTMLElement;

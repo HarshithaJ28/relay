@@ -113,7 +113,7 @@ Built (`db/migrations`, `services/data-plane/relay_dataplane`):
   - deliveries with filters, cursor pagination and attempts; payloads hidden past retention; single and bulk
     replay with counts before anything runs;
   - `GET /api/v1/stats` for the overview charts: events, deliveries by status and counted attempts per UTC hour
-    or day, and the success rate (succeeded / (succeeded + dead + cancelled), null when nothing finished); ranges
+    or day, and the success rate (succeeded / (succeeded + dead), null when both are zero; cancelled deliveries are left out); ranges
     up to 31 days, hourly buckets up to 7; cached 30 s in Valkey per tenant and range. No latency: attempt
     durations are not stored;
   - plans, usage and Stripe billing (test mode): checkout sessions and signed, idempotent webhooks that move
