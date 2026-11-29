@@ -68,7 +68,7 @@ export interface ChartRow {
   failed: number;
   inProgress: number;
   cancelled: number;
-  /** Percent, or null when nothing in the bucket has finished. */
+  /** Percent, or null when nothing in the bucket succeeded or failed (cancelled are left out). */
   successRate: number | null;
 }
 

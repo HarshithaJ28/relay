@@ -128,9 +128,12 @@ describe("stats: buckets", () => {
 });
 
 describe("stats: success rate", () => {
-  it("is succeeded / (succeeded + dead + cancelled), and null when nothing finished", () => {
+  it("is succeeded / (succeeded + dead), leaves out cancelled, and is null when both are zero", () => {
     expect(successRate({ succeeded: 3, dead: 1 })).toBe(0.75);
-    expect(successRate({ succeeded: 1, cancelled: 1 })).toBe(0.5);
+    expect(successRate({ succeeded: 3, dead: 1, cancelled: 4 })).toBe(0.75);
+    expect(successRate({ succeeded: 1, cancelled: 1 })).toBe(1);
+    expect(successRate({ cancelled: 3 })).toBeNull();
+    expect(successRate({ succeeded: 0, dead: 0, cancelled: 0 })).toBeNull();
     expect(successRate({ succeeded: 0, dead: 2 })).toBe(0);
     expect(successRate({ scheduled: 4, queued: 2, in_flight: 1 })).toBeNull();
     expect(successRate({})).toBeNull();
@@ -140,9 +143,10 @@ describe("stats: success rate", () => {
     const app = await makeApp();
     const a = await signup(app);
     await seed(app, a, at(0.5), ["succeeded", "succeeded", "succeeded", "dead"]);
-    await seed(app, a, at(1.5), ["scheduled", "scheduled"]);
-    await seed(app, a, at(2.5), ["dead"]);
+    await seed(app, a, at(1.5), ["scheduled", "scheduled", "cancelled"]);
+    await seed(app, a, at(2.5), ["dead", "cancelled", "cancelled"]);
     const s = (await stats(app, a, T0, at(3), "hour")).json();
+    // cancelled rows change no rate: a bucket with only cancelled and pending ones stays null
     expect(s.buckets.map((b: { success_rate: number | null }) => b.success_rate)).toEqual([0.75, null, 0]);
     expect(s.totals.success_rate).toBe(0.6);
   });
