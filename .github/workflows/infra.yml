@@ -100,6 +100,10 @@ jobs:
             terraform -chdir="deploy/terraform/$d" init -backend=false -input=false
             terraform -chdir="deploy/terraform/$d" validate
           done
+      # Plans the OCI stack against a mocked provider: availability-domain selection and its
+      # validation. No credentials; nothing is created.
+      - name: terraform test
+        run: terraform -chdir=deploy/terraform/oci test
       - name: tflint
         working-directory: deploy/terraform
         run: |

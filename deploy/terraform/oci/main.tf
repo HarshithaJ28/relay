@@ -86,7 +86,7 @@ resource "oci_core_subnet" "relay" {
 
 resource "oci_core_instance" "relay" {
   compartment_id      = var.compartment_ocid
-  availability_domain = data.oci_identity_availability_domains.ads.availability_domains[0].name
+  availability_domain = data.oci_identity_availability_domains.ads.availability_domains[var.ad_index].name
   display_name        = "relay"
   shape               = "VM.Standard.A1.Flex"
 

@@ -22,9 +22,15 @@ terraform apply -var region=... -var compartment_ocid=... -var admin_cidr=<your 
 ```
 
 The machine is an Ampere A1 with 2 OCPUs and 12 GB (variables `ocpus` and `memory_gb`,
-validated against the Always Free limits). Cloud-init opens ports 80, 443 and 6443 in the host
+validated against the Always Free limits). If `apply` fails with "Out of host capacity", Always Free
+Ampere capacity is exhausted in that availability domain: retry later, or pick another with
+`-var ad_index=1` (or `2`; the variable counts from 0, and a region with a single availability
+domain accepts only 0). Cloud-init opens ports 80, 443 and 6443 in the host
 firewall and installs k3s. SSH and port 6443 are reachable only from `admin_cidr`. Point the
 DuckDNS name at the `public_ip` output.
+
+`terraform -chdir=deploy/terraform/oci test` plans the stack against a mocked provider, with no
+account, to check the availability-domain choice; CI runs it with fmt, validate and tflint.
 
 `deploy/terraform/aws` is a comparison only. CI validates it and never applies it.
 
