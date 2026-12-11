@@ -17,8 +17,11 @@ LABEL org.opencontainers.image.source="https://github.com/HarshithaJ28/relay" \
       org.opencontainers.image.description="Relay console" \
       org.opencontainers.image.licenses="NOASSERTION"
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 HOSTNAME=0.0.0.0
-# The runtime needs only node: drop the package managers (and their dependencies' CVEs).
-RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
+# Take fixed Debian packages before the upstream image is rebuilt with them (the image scan
+# fails on fixable HIGH and CRITICAL vulnerabilities), then drop the package managers: the
+# runtime needs only node.
+RUN apt-get update && apt-get upgrade -y --no-install-recommends && rm -rf /var/lib/apt/lists/* && \
+    rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
       /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack /opt/yarn-* \
       /usr/local/bin/yarn /usr/local/bin/yarnpkg
 WORKDIR /app

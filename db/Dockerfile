@@ -6,8 +6,10 @@ FROM postgres:16-alpine
 LABEL org.opencontainers.image.source="https://github.com/HarshithaJ28/relay" \
       org.opencontainers.image.description="Relay database migrations" \
       org.opencontainers.image.licenses="NOASSERTION"
-# gosu is for starting the server as root; this image never does.
-RUN rm -f /usr/local/bin/gosu
+# Take fixed Alpine packages before the upstream image is rebuilt with them (the image scan
+# fails on fixable HIGH and CRITICAL vulnerabilities). gosu is for starting the server as
+# root; this image never does.
+RUN apk upgrade --no-cache && rm -f /usr/local/bin/gosu
 COPY db/migrations /db/migrations
 COPY db/migrate.sh /usr/local/bin/relay-migrate
 # Numeric (postgres in this image): Kubernetes can only enforce runAsNonRoot on a numeric user.
