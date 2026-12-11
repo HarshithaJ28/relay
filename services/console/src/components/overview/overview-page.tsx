@@ -85,7 +85,8 @@ export function OverviewPage() {
   const stats = useStats(preset);
   const rows: ChartRow[] = stats.data ? chartRows(stats.data) : [];
   const t = stats.data?.totals;
-  const finished = t ? t.deliveries.succeeded + t.deliveries.dead + t.deliveries.cancelled : 0;
+  // the success rate's denominator: cancelled deliveries neither succeeded nor failed
+  const decided = t ? t.deliveries.succeeded + t.deliveries.dead : 0;
   const deliveries = t ? Object.values(t.deliveries).reduce((a, b) => a + b, 0) : 0;
   const unit = stats.data?.bucket === "hour" ? "per hour" : "per day";
 
@@ -120,7 +121,7 @@ export function OverviewPage() {
           <Tile
             label="Success rate"
             value={percent(t.success_rate)}
-            sub={`of ${count(finished)} finished deliveries`}
+            sub={`of ${count(decided)} delivered or failed`}
           />
           <Tile label="Failed" value={count(t.deliveries.dead)} sub="gave up after every retry" />
         </dl>
@@ -209,7 +210,7 @@ export function OverviewPage() {
 
           <ChartCard
             title="Success rate"
-            description={`Succeeded out of finished deliveries, ${unit}; gaps mean nothing finished`}
+            description={`Succeeded out of delivered or failed, ${unit}; cancelled are left out; gaps mean neither`}
             className="lg:col-span-2"
             chartHeight="h-44"
             rows={rows}

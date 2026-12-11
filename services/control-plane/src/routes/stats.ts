@@ -12,8 +12,8 @@ import { ProblemSchema } from "./shared.js";
  * - events: events ingested in each bucket;
  * - deliveries: deliveries created in each bucket, by their current status;
  * - attempts: counted send attempts made in each bucket;
- * - success_rate: succeeded / finished, where finished = succeeded + dead + cancelled; null when
- *   nothing has finished.
+ * - success_rate: succeeded / (succeeded + dead); null when both are zero. Cancelled deliveries
+ *   are left out: they were never given the chance to succeed or fail.
  *
  * Buckets are UTC hours or days; `from` is rounded down and `to` up to whole buckets, and
  * empty buckets are returned as zeros. Plan and month-to-date usage are not repeated here:
@@ -48,8 +48,8 @@ const Stats = z.object({
 type StatsBody = z.infer<typeof Stats>;
 
 export function successRate(d: Record<string, number>): number | null {
-  const finished = (d.succeeded ?? 0) + (d.dead ?? 0) + (d.cancelled ?? 0);
-  return finished === 0 ? null : (d.succeeded ?? 0) / finished;
+  const decided = (d.succeeded ?? 0) + (d.dead ?? 0);
+  return decided === 0 ? null : (d.succeeded ?? 0) / decided;
 }
 
 function rangeProblem(detail: string) {
