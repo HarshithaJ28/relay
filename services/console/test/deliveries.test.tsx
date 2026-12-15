@@ -184,10 +184,10 @@ describe("deliveries list", () => {
       }),
     );
     await mount(<DeliveriesPage />);
-    expect(await screen.findByRole("link", { name: "Delivery d1" })).toBeInTheDocument();
+    expect(await screen.findByRole("link", { name: /, delivery d1$/ })).toBeInTheDocument();
     expect(screen.getAllByText("https://hooks.example.com/relay").length).toBeGreaterThan(0);
     await userEvent.click(screen.getByRole("button", { name: "Load more" }));
-    expect(await screen.findByRole("link", { name: "Delivery d2" })).toBeInTheDocument();
+    expect(await screen.findByRole("link", { name: /, delivery d2$/ })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Load more" })).not.toBeInTheDocument();
     expect(seen[0]?.get("endpoint_id")).toBe(EP);
     expect(seen[0]?.get("status")).toBe("dead");
@@ -216,7 +216,7 @@ describe("deliveries list", () => {
       }),
     );
     const live = await mount(<DeliveriesPage />);
-    const row = (await screen.findByRole("link", { name: "Delivery d1" })).closest("tr") as HTMLElement;
+    const row = (await screen.findByRole("link", { name: /, delivery d1$/ })).closest("tr") as HTMLElement;
     expect(within(row).getByText("Scheduled")).toBeInTheDocument();
     live.emit(event({ delivery_id: "d1", status: "succeeded", attempt: 1 }));
     expect(await within(row).findByText("Succeeded")).toBeInTheDocument();
@@ -227,7 +227,7 @@ describe("deliveries list", () => {
     live.emit(event({ delivery_id: "d9" }));
     expect(calls).toBe(1);
     await act(() => vi.advanceTimersByTimeAsync(REFETCH_DEBOUNCE_MS + 10));
-    expect(await screen.findByRole("link", { name: "Delivery d9" })).toBeInTheDocument();
+    expect(await screen.findByRole("link", { name: /, delivery d9$/ })).toBeInTheDocument();
     expect(calls).toBe(2);
   });
 });

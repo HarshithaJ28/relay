@@ -1,3 +1,5 @@
+import "cypress-axe";
+
 declare global {
   namespace Cypress {
     interface Chainable {
@@ -32,4 +34,24 @@ Cypress.Commands.add("findLabel", (text: string) =>
     .then((id) => cy.get(`[id="${id}"]`)),
 );
 
-export {};
+declare global {
+  namespace Cypress {
+    interface Chainable {
+      /**
+       * Runs axe on the page as it is now and fails on serious or critical violations,
+       * listing each one (rule, impact, element) in the terminal.
+       */
+      checkPage(label: string): Chainable<void>;
+    }
+  }
+}
+
+Cypress.Commands.add("checkPage", (label: string) => {
+  cy.injectAxe();
+  cy.checkA11y(undefined, { includedImpacts: ["serious", "critical"] }, (violations) => {
+    const lines = violations.flatMap((v) =>
+      v.nodes.map((n) => `${label}: ${v.id} (${v.impact}) ${n.target.join(" ")}`),
+    );
+    cy.task("log", lines.join("\n"));
+  });
+});

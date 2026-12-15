@@ -170,12 +170,11 @@ export function DeliveriesPage() {
               {rows.map((d) => (
                 <tr key={d.id} data-delivery={d.id} className="border-t border-border">
                   <td className="px-3 py-2">
-                    <Link
-                      href={`/deliveries/${d.id}`}
-                      className="hover:underline"
-                      aria-label={`Delivery ${d.id}`}
-                    >
+                    {/* The accessible name starts with the visible status, so voice control
+                        users can say what they see; the id tells the rows apart. */}
+                    <Link href={`/deliveries/${d.id}`} className="hover:underline">
                       <DeliveryStatusBadge status={d.status} />
+                      <span className="sr-only">, delivery {d.id}</span>
                     </Link>
                   </td>
                   <td className="max-w-64 truncate px-3 py-2">

@@ -6,7 +6,9 @@
  *
  * Each page is audited three times with Lighthouse's default mobile settings (emulated phone,
  * simulated slow 4G and CPU slow-down) and the median score per category is compared with
- * scripts/lighthouse-thresholds.json. HTML and JSON reports go to lighthouse-results/.
+ * scripts/lighthouse-thresholds.json. The same runs measure each page's transferred bytes (script
+ * and total, compressed as sent, from Lighthouse's resource summary); the largest of the three
+ * must stay within the page's budget there. HTML and JSON reports go to lighthouse-results/.
  * RELAY_LH_PAGES=/login,/endpoints audits only those pages.
  *
  * Signed-in pages need the refresh cookie. Refresh tokens are single use (a reused one ends
@@ -101,6 +103,7 @@ async function main() {
   try {
     for (const page of PAGES) {
       const scores = Object.fromEntries(CATEGORIES.map((c) => [c, []]));
+      const bytes = { script: [], total: [] };
       for (let i = 0; i < RUNS; i++) {
         const headers = page === "/login" ? {} : { Cookie: await freshCookie(owner) };
         const r = await lighthouse(
@@ -114,15 +117,22 @@ async function main() {
           throw new Error(`${page} ended at ${lhr.finalDisplayedUrl}: not signed in?`);
         }
         for (const c of CATEGORIES) scores[c].push(Math.round(lhr.categories[c].score * 100));
+        const summary = lhr.audits["resource-summary"]?.details?.items ?? [];
+        for (const kind of ["script", "total"]) {
+          const item = summary.find((x) => x.resourceType === kind);
+          if (!item) throw new Error(`${page}: no ${kind} entry in the resource summary`);
+          bytes[kind].push(item.transferSize);
+        }
         const name = page === "/" ? "overview" : page.slice(1);
         if (i === 0) {
           writeFileSync(join(out, `${name}.html`), r.report[0]);
           writeFileSync(join(out, `${name}.json`), r.report[1]);
         }
       }
-      results[page] = Object.fromEntries(
-        CATEGORIES.map((c) => [c, { median: median(scores[c]), runs: scores[c] }]),
-      );
+      results[page] = {
+        ...Object.fromEntries(CATEGORIES.map((c) => [c, { median: median(scores[c]), runs: scores[c] }])),
+        bytes: { script: Math.max(...bytes.script), total: Math.max(...bytes.total) },
+      };
     }
   } finally {
     await chrome.kill();
@@ -137,6 +147,16 @@ async function main() {
       return `${c} ${cats[c].median} (${cats[c].runs.join("/")}, min ${min})${ok ? "" : " FAIL"}`;
     });
     console.log(`${page.padEnd(12)} ${line.join("  ")}`);
+    // Budgets in KiB of transferred bytes; a page without one fails, so a new page gets one.
+    const budget = thresholds.bytes?.[page];
+    const sizes = ["script", "total"].map((kind) => {
+      const kib = Math.ceil(cats.bytes[kind] / 1024);
+      const max = budget?.[`${kind}KiB`];
+      const ok = typeof max === "number" && kib <= max;
+      if (!ok) failed++;
+      return `${kind} ${kib} KiB (max ${max ?? "none"})${ok ? "" : " FAIL"}`;
+    });
+    console.log(`${"".padEnd(12)} ${sizes.join("  ")}`);
   }
   writeFileSync(join(out, "summary.json"), `${JSON.stringify(results, null, 2)}\n`);
   return failed ? 1 : 0;

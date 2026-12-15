@@ -23,6 +23,11 @@ export default defineConfig({
     viewportHeight: 900,
     setupNodeEvents(on) {
       on("task", {
+        /** Prints to the terminal running Cypress (accessibility violations). */
+        log(message: string) {
+          console.log(message);
+          return null;
+        },
         /** A new tenant through an operator invite; returns its owner's credentials. */
         async tenant() {
           // The operator's own invite function, so tenants are made exactly as in production.
